@@ -752,7 +752,7 @@ b.addEventListener('click',function(){var a=document.createElement('a');a.href=i
 
   // Autoplay can be refused (Low Power Mode, data saver). Retry on first touch/click.
   const kick = () => { if (video.paused && !video.ended && !reduceMotion) safePlay(); };
-  ['pointerdown', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, kick, { once: true, passive: true }));
+  ['pointerdown','touchstart','keydown','pointermove','scroll','wheel','click'].forEach(ev => addEventListener(ev, kick, { passive: true })); video.addEventListener('canplay', kick); video.addEventListener('loadeddata', kick);
 
 
   // Reduced motion: show the settled final pose and let the visitor opt in to the animation.
@@ -942,7 +942,7 @@ b.addEventListener('click',function(){var a=document.createElement('a');a.href=i
     else if (visible && !video.ended && !reduceMotion && !busy) safePlay();
   });
   const kick = () => { if (visible && video.paused && !video.ended && !reduceMotion && !busy) safePlay(); };
-  ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(ev => addEventListener(ev, kick, { once: true, passive: true }));
+  ['pointerdown','touchstart','keydown','pointermove','scroll','wheel','click'].forEach(ev => addEventListener(ev, kick, { passive: true })); video.addEventListener('canplay', kick);
 
 
   if (reduceMotion) {
@@ -1011,7 +1011,16 @@ function Tess(){
      .fromTo(q('.tess__flash'),{opacity:0},{opacity:.55,duration:.25,immediateRender:false},9)
      .to(q('.tess__flash'),{opacity:0,duration:.6},9.25).to({},{duration:.001},9.999);
   },el);
-  return function(){removeEventListener('resize',setK);ctx.revert()};
+  var mx=-1e4,my=-1e4,spRaf=0,off=items.map(function(){return{x:0,y:0,r:0}}),RR=Math.max(220,Math.min(innerWidth,innerHeight)*.36);
+  var spill=function(){var busy=false;
+   items.forEach(function(e,i){var o=off[i],b=e.getBoundingClientRect(),cx=b.left+b.width/2-o.x,cy=b.top+b.height/2-o.y,dx=cx-mx,dy=cy-my,d=Math.hypot(dx,dy)||1,f=Math.max(0,1-d/(RR+b.width*.35)),amt=f*f*(140+P[i].d*90),tx=dx/d*amt,ty=dy/d*amt,tr=(dx>0?1:-1)*f*(45+P[i].d*35);
+    o.x+=(tx-o.x)*.12;o.y+=(ty-o.y)*.12;o.r+=(tr-o.r)*.12;
+    if(Math.abs(o.x-tx)>.15||Math.abs(o.y-ty)>.15||Math.abs(o.r-tr)>.1)busy=true;
+    e.style.translate=o.x.toFixed(1)+'px '+o.y.toFixed(1)+'px';e.style.rotate=o.r.toFixed(1)+'deg'});
+   spRaf=busy?requestAnimationFrame(spill):0};
+  var onMove=function(ev){mx=ev.clientX;my=ev.clientY;if(!spRaf)spRaf=requestAnimationFrame(spill)},onLeave=function(){mx=my=-1e4;if(!spRaf)spRaf=requestAnimationFrame(spill)};
+  if(!reduce){el.addEventListener('pointermove',onMove,{passive:true});el.addEventListener('pointerleave',onLeave)}
+  return function(){removeEventListener('resize',setK);el.removeEventListener('pointermove',onMove);el.removeEventListener('pointerleave',onLeave);cancelAnimationFrame(spRaf);ctx.revert()};
  },[]);
  return h('div',{ref:root,className:'tess__pin'},
   h('div',{className:'tess__aura'}),
