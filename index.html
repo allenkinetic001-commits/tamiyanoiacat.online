@@ -495,6 +495,10 @@ h1 {
           Launch experience
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
+        <button class="btn btn--ghost" id="replay" type="button">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 3.5v13l11-6.5z" fill="currentColor"/></svg>
+          Replay the leap
+        </button>
       </div>
 
       <dl class="stats">
@@ -543,6 +547,10 @@ h1 {
           <li><b>Counterweight tail</b><span>A segmented tail steadies sharp turns and landings.</span></li>
           <li><b>Reactor-synced light</b><span>Electric-blue armor lines pulse with each stride.</span></li>
         </ul>
+        <button class="btn btn--ghost" id="reelReplay" type="button">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 3.5v13l11-6.5z" fill="currentColor"/></svg>
+          Replay the prowl
+        </button>
       </div>
     </div>
   </section>
@@ -753,6 +761,11 @@ b.addEventListener('click',function(){var a=document.createElement('a');a.href=i
   // Autoplay can be refused (Low Power Mode, data saver). Retry on first touch/click.
   const kick = () => { if (video.paused && !video.ended && !reduceMotion) safePlay(); };
   ['pointerdown','touchstart','keydown','pointermove','scroll','wheel','click'].forEach(ev => addEventListener(ev, kick, { passive: true })); video.addEventListener('canplay', kick); video.addEventListener('loadeddata', kick);
+  replayBtn.addEventListener('click', () => {
+    clearTimeout(holdTimer);
+    if (!video.paused && !video.ended && video.currentTime < 7) { video.currentTime = 0.001; return; }
+    restart(true);
+  });
 
 
   // Reduced motion: show the settled final pose and let the visitor opt in to the animation.
@@ -944,6 +957,8 @@ b.addEventListener('click',function(){var a=document.createElement('a');a.href=i
   const kick = () => { if (visible && video.paused && !video.ended && !reduceMotion && !busy) safePlay(); };
   ['pointerdown','touchstart','keydown','pointermove','scroll','wheel','click'].forEach(ev => addEventListener(ev, kick, { passive: true })); video.addEventListener('canplay', kick);
 
+
+  replay.addEventListener('click', () => { clearTimeout(holdTimer); visible = true; restart(true); });
 
   if (reduceMotion) {
     const toEnd = () => { video.currentTime = Math.max(0, (video.duration || 8) - 0.05); };
